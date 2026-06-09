@@ -1,0 +1,54 @@
+// Prisma Schema for College Grievance & Complaint Redressal System
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ComplaintStatus {
+  PENDING
+  UNDER_REVIEW
+  RESOLVED
+  REJECTED
+}
+
+enum ComplaintCategory {
+  ACADEMICS
+  HOSTEL
+  INFRASTRUCTURE
+  RAGGING
+  OTHER
+}
+
+model Complaint {
+  id          String            @id @default(uuid())
+  ticketId    String            @unique @map("ticket_id")
+  title       String            @db.VarChar(255)
+  description String            @db.Text
+  category    ComplaintCategory
+  status      ComplaintStatus   @default(PENDING)
+  isAnonymous Boolean           @default(false) @map("is_anonymous")
+  studentId   String?           @map("student_id") @db.VarChar(50)
+  adminRemark String?           @map("admin_remark") @db.Text
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([category])
+  @@index([createdAt])
+  @@map("complaints")
+}
+
+model Admin {
+  id        String   @id @default(uuid())
+  username  String   @unique @db.VarChar(50)
+  password  String   @db.VarChar(255)
+  name      String   @db.VarChar(100)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("admins")
+}
